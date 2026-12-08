@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Management de projets numériques</title>
+<meta name="claude:search" content="Page de révision du cours Management de projets numériques (M1 Communication des organisations) : planification avec WBS et diagramme de Gantt, matrice RACI, gestion des risques, PMBOK 7 et ses 8 domaines de performance, livrables, charte, plan de management et bilan du projet. Mise en page de planning de chef de projet, avec un Gantt qui sert de sommaire et un quiz de révision à la fin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;700&family=Fira+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* VOICE: cours de révision clair, précis, sans décor gratuit.
+   IDEA: la page se comporte comme le planning d'un chef de projet : un Gantt de cours, des jalons en losange, des lots numérotés comme un WBS.
+   PICTURE: en tête, un diagramme de Gantt du cours lui-même ; chaque barre ouvre sa section.
+   COLOUR and TYPE: bleu IAE (dominant), magenta des diapos (accent, chemin critique), fond papier blanc ; Fira Sans Condensed pour les titres, Fira Sans pour le texte.
+   LAYOUT: bande d'en-tête bleue pleine largeur, Gantt-sommaire, puis lots en colonne de lecture avec tableaux et schémas, quiz en fin. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1620);--paper:light-dark(#f3f6fa,#16202c);--ink:light-dark(#18222e,#e8eef5);--muted:light-dark(#566273,#9eabbb);
+--line:light-dark(#d5dde7,#2a3746);--blue:light-dark(#1b67ad,#6fb0ef);--blue-soft:light-dark(#e3eef9,#17304a);--mag:light-dark(#b3175d,#f0699f);--mag-soft:light-dark(#fbe6ef,#3a1729);
+--band:#14548f;--band-ink:#ffffff;--ok:light-dark(#2f8a3e,#5fc06e);--warn:light-dark(#e0b100,#e7c33c);--org:light-dark(#ee8a12,#f0a040);--red:light-dark(#d93125,#ef5b50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Fira Sans Condensed","Fira Sans",sans-serif}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1080px;margin:0 auto}
+header.band{background:var(--band);color:var(--band-ink);padding-bottom:28px}
+header .kicker{font-size:15px;opacity:.85;margin:0 0 6px}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+header p.lede{max-width:66ch;margin:0;opacity:.92}
+header .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;opacity:.9}
+/* Gantt sommaire */
+.gantt{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:-6px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4)}
+.g-head,.g-row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);align-items:center}
+.g-head{border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.g-head>div{padding:8px 14px}
+.g-scale{display:grid;grid-template-columns:repeat(11,1fr);padding:8px 0!important}
+.g-scale span{border-left:1px solid var(--line);padding-left:4px}
+.g-row{border-bottom:1px solid var(--line);min-height:44px;color:inherit;text-decoration:none}
+.g-row:last-child{border-bottom:0}
+.g-row:hover{background:var(--paper)}
+.g-row:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.g-row .lab{padding:8px 14px;font-size:15px;line-height:1.25}
+.g-row .lab b{font-family:"Fira Sans Condensed";color:var(--muted);font-weight:500;margin-right:6px}
+.g-row.sum .lab{font-weight:600}
+.track{position:relative;height:44px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/11 - 1px),var(--line) calc(100%/11 - 1px) calc(100%/11))}
+.bar{position:absolute;top:13px;height:18px;border-radius:4px;background:var(--blue)}
+.g-row.sum .bar{height:10px;top:17px;background:var(--ink);border-radius:0}
+.g-row.sum .bar::before,.g-row.sum .bar::after{content:"";position:absolute;bottom:-6px;border:6px solid transparent;border-top-color:var(--ink)}
+.g-row.sum .bar::before{left:0;border-left-color:var(--ink)}.g-row.sum .bar::after{right:0;border-right-color:var(--ink)}
+.bar.todo{background:transparent;border:2px dashed var(--muted)}
+.bar.quiz{background:var(--mag)}
+.ms{position:absolute;top:14px;width:16px;height:16px;background:var(--mag);transform:translateX(-50%) rotate(45deg)}
+.g-note{font-size:13px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .8s ease-out both;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
+@media(max-width:600px){.g-head,.g-row{grid-template-columns:minmax(0,9.5em) minmax(0,1fr)}.g-row .lab{font-size:13.5px;padding:6px 8px}.g-scale span:nth-child(even){visibility:hidden}}
+/* sections */
+main .band{border-top:1px solid var(--line)}
+main .band:nth-child(even){background:var(--paper)}
+.lot{display:flex;gap:14px;align-items:baseline;margin:0 0 6px}
+.lot .num{font-family:"Fira Sans Condensed";font-weight:700;color:var(--mag);font-size:20px;flex:none}
+h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;margin:0;text-wrap:balance}
+.src{color:var(--muted);font-size:14px;margin:4px 0 22px}
+h3{font-size:22px;line-height:1.2;margin:30px 0 8px}
+p,ul,ol{max-width:72ch}
+li{margin:3px 0}
+.key{border-left:4px solid var(--mag);background:var(--mag-soft);padding:12px 16px;border-radius:0 8px 8px 0;max-width:72ch;margin:16px 0}
+.key b:first-child{color:var(--mag)}
+.tip{border-left:4px solid var(--blue);background:var(--blue-soft);padding:12px 16px;border-radius:0 8px 8px 0;max-width:72ch;margin:16px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:16px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+main .band:nth-child(odd) .card{background:var(--paper)}
+.card h4{font-family:"Fira Sans Condensed";font-size:18px;margin:0 0 4px}
+.card p{margin:0;font-size:15.5px}
+.card .l{font-family:"Fira Sans Condensed";font-weight:700;font-size:34px;line-height:1;float:right;margin-left:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{font-family:"Fira Sans Condensed";font-weight:700;font-size:15.5px;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.crit td:first-child{box-shadow:inset 4px 0 var(--mag)}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0 4px}
+.ph{background:var(--blue);color:#fff;font-family:"Fira Sans Condensed";font-weight:600;padding:12px 14px 12px 18px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,10px 50%);font-size:15px;line-height:1.2;display:flex;align-items:center}
+.ph:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.jal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:14px}
+.jal div{padding:10px 8px 0 8px;position:relative;transform:translateX(50%)}
+.jal div:not(:empty)::before{content:"";display:block;width:12px;height:12px;background:var(--mag);transform:rotate(45deg);margin:0 0 8px 2px}
+.jal div:last-child{visibility:hidden}
+@media(max-width:700px){.phases,.jal{grid-template-columns:1fr}.ph,.ph:first-child{clip-path:none;border-radius:6px}.g-scale{visibility:hidden}.jal div{transform:none}.jal div:last-child{display:none}}
+/* WBS tree */
+.tree{font-size:15px;margin:14px 0}
+.tree ul{list-style:none;padding-left:22px;margin:0;border-left:2px solid var(--line)}
+.tree>ul{border-left:0;padding-left:0}
+.tree li{position:relative;margin:6px 0}
+.tree ul ul li::before{content:"";position:absolute;left:-22px;top:.8em;width:16px;border-top:2px solid var(--line)}
+.tree span{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+.tree .top>span{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.tree small{color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
+/* gantt exemple */
+.gx{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:14px 0;overflow:hidden}
+.gx-row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);border-bottom:1px solid var(--line);align-items:center}
+.gx-row:last-child{border:0}
+.gx-row .lab{padding:6px 10px;font-size:14px;line-height:1.2}
+.gx-row .tr{position:relative;height:34px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/24 - 1px),var(--line) calc(100%/24 - 1px) calc(100%/24))}
+.gx-row .b{position:absolute;top:9px;height:16px;border-radius:3px;background:var(--blue);color:#fff;font-size:11px;line-height:16px;padding:0 4px;overflow:hidden;white-space:nowrap}
+.gx-row .b.c{background:var(--mag)}
+.gx-row .b.fl{background:transparent;border:1px dashed var(--muted);border-left:0;border-radius:0 3px 3px 0}
+.gx-scale{display:grid;grid-template-columns:repeat(24,1fr);font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
+@media(max-width:600px){.gx-row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.gx-row .lab{font-size:12.5px}.gx-scale span:nth-child(odd){visibility:hidden}.gx-row .b{font-size:0}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+/* RACI */
+.raci td{text-align:center;font-family:"Fira Sans Condensed";font-weight:700}
+.raci td:first-child{text-align:left;font-family:"Fira Sans";font-weight:400}
+.R{color:var(--ok)}.A{color:var(--red)}.C{color:var(--blue)}.I{color:var(--org)}
+/* risque */
+.rm{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;max-width:640px;margin:14px 0;font-size:14px}
+.rm div{padding:8px 4px;text-align:center;border-radius:4px;font-variant-numeric:tabular-nums}
+.rm .h{font-family:"Fira Sans Condensed";font-weight:600;color:var(--blue);background:none}
+.rm .v{text-align:right;padding-right:8px}
+.g1{background:#3c9a48;color:#fff}.g2{background:#f3cf1c;color:#2a2300}.g3{background:#f39221;color:#2a1600}.g4{background:#e1352a;color:#fff}
+.cap{font-size:14px;color:var(--muted);margin-top:4px}
+.crit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;max-width:560px;font-size:15px;margin:12px 0}
+.crit3 div{padding:6px 10px;border:1px solid var(--line);border-radius:4px;text-align:center;background:var(--bg)}
+.crit3 .hd{font-family:"Fira Sans Condensed";font-weight:700;border:0;color:#fff}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+/* quiz */
+#quiz .q{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px;max-width:760px}
+#quiz .q p{margin:0 0 10px;font-weight:600}
+#quiz .q p small{font-weight:400;color:var(--muted);margin-right:6px}
+#quiz button.o{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+#quiz button.o:hover:not(:disabled){border-color:var(--blue)}
+#quiz button.o:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#quiz button.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+#quiz button.o.ko{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+#quiz .ex{font-size:15px;color:var(--muted);margin-top:8px}
+.score{position:sticky;bottom:12px;display:inline-flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 10px 8px 18px;font-weight:600;z-index:2}
+.btn{font:inherit;font-size:15px;border:0;border-radius:999px;padding:8px 14px;background:var(--mag);color:#fff;cursor:pointer;min-height:40px}
+footer{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<!-- Lien retour vers le sommaire (ajouté pour le site GitHub Pages) -->
+<nav style="font:600 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 16px;border-bottom:1px solid rgba(127,127,127,.3)"><a href="../" style="color:inherit;text-decoration:none">← Sommaire des cours</a></nav>
+<header class="band">
+ <div class="in">
+  <p class="kicker">M1 Communication des organisations · IAE Poitiers · 2026-2027</p>
+  <h1>Management de projets numériques</h1>
+  <p class="lede">Planifier un projet (WBS, Gantt), répartir les responsabilités (RACI), maîtriser les risques, puis produire et rendre les livrables, en s'appuyant sur le PMBOK.</p>
+  <div class="meta"><span>Cours de Beer Bergman</span><span>Modules 2 et 3 (le module 1 n'est pas encore sur la page)</span></div>
+ </div>
+</header>
+
+<div class="band" style="padding-top:0;padding-bottom:12px;background:linear-gradient(var(--band) 40px,transparent 40px)">
+ <div class="in">
+  <nav class="gantt" aria-label="Sommaire du cours">
+   <div class="g-head"><div>Lot de travail</div><div class="g-scale" id="gscale"></div></div>
+   <div id="grows"></div>
+   <div class="g-note">Le sommaire est lui-même un Gantt : une barre par partie, les losanges sont des jalons. Cliquez une ligne pour y aller.</div>
+  </nav>
+ </div>
+</div>
+
+<main>
+<!-- 1 -->
+<section class="band" id="phases"><div class="in">
+ <div class="lot"><span class="num">1.1</span><h2>Phases et jalons : la planification dans l'approche classique</h2></div>
+ <p class="src">Module 2 · Planification, ressources, responsabilités</p>
+ <p>Dans l'approche classique (prédictive), la planification fait partie du cahier des charges. Le projet avance en phases successives, et chaque passage d'une phase à l'autre est un <strong>jalon</strong> : un point de décision où l'on vérifie qu'on peut continuer.</p>
+ <div class="phases" aria-hidden="true"><div class="ph">Étude préliminaire</div><div class="ph">Étude de faisabilité</div><div class="ph">Spécifications</div><div class="ph">Réalisation</div><div class="ph">Mise et maintien hors service</div></div>
+ <div class="jal"><div>1<sup>er</sup> jalon : y a-t-il matière à projet ?</div><div>2<sup>e</sup> jalon : le projet est-il faisable techniquement et efficient ?</div><div>3<sup>e</sup> jalon : le projet doit-il être lancé ?</div><div>4<sup>e</sup> jalon : la réalisation est-elle certifiée et le résultat obtenu est-il approuvé ?</div><div></div></div>
+ <h3>Où se place le cahier des charges</h3>
+ <p>Le schéma du cours (source : blog-gestion-de-projet.com) emboîte trois niveaux : <strong>portefeuille › programmes › projets</strong>. Côté organisation, on part de l'<em>évaluation du besoin</em> puis de la <em>planification du besoin</em>. Le projet lui-même suit :</p>
+ <ol>
+  <li><strong>Initiation</strong> du projet ;</li>
+  <li><strong>Planification</strong>, qui contient le <strong>cahier des charges</strong> : une boucle entre <em>recueil des exigences</em>, <em>analyse des exigences</em> et <em>évaluation de la solution</em> ;</li>
+  <li><strong>Exécution</strong> ;</li>
+  <li><strong>Clôture</strong>.</li>
+ </ol>
+ <p>Sous l'ensemble, du début à la fin : la <strong>maîtrise et surveillance du projet</strong>.</p>
+</div></section>
+
+<!-- 2 -->
+<section class="band" id="wbs"><div class="in">
+ <div class="lot"><span class="num">1.2</span><h2>Le WBS découpe le projet en lots et en tâches, niveau par niveau</h2></div>
+ <p class="src">WBS = Work Breakdown Structure (en français : organigramme des tâches, ou structure de découpage du projet)</p>
+ <p>Le WBS est un arbre : le projet entier en haut, puis chaque niveau découpe le précédent en morceaux plus petits, jusqu'à des tâches qu'on peut confier, chiffrer et suivre. Vocabulaire du schéma du cours :</p>
+ <ul>
+  <li><strong>Niveau</strong> : un étage de l'arbre (niveau 1 = les grandes parties) ;</li>
+  <li><strong>Éléments</strong> : les boîtes d'un niveau, chacune avec son travail réalisé et son budget ;</li>
+  <li><strong>Tronçon</strong> : une branche complète (une partie et toutes ses sous-parties).</li>
+ </ul>
+ <h3>Exemple 1 : construction d'une maison</h3>
+ <div class="tree"><ul><li class="top"><span>Construction d'une maison</span><small>travail réalisé 100 % · budget 215 500</small>
+  <ul>
+   <li><span>1. Interne</span><small>46,60 % · 86 000</small><ul><li><span>1.1 Électricité</span><small>11,80 % · 25 500</small></li><li><span>1.2 Plomberie</span><small>33,80 % · 61 000</small></li></ul></li>
+   <li><span>2. Fondations</span><small>24,00 % · 46 000</small><ul><li><span>2.1 Excavation</span><small>18,20 % · 37 000</small></li><li><span>2.2 Aciers</span><small>5,80 % · 9 000</small></li></ul></li>
+   <li><span>3. Externe</span><small>30,40 % · 83 500</small><ul><li><span>3.1 Maçonnerie</span><small>16,20 % · 62 000</small></li><li><span>3.2 Finitions</span><small>33,80 % · 61 000</small></li></ul></li>
+  </ul></li></ul></div>
+ <p class="cap">Chiffres recopiés de la diapo. Le principe à retenir : le budget et l'avancement d'un élément se calculent à partir de ceux de ses enfants (86 000 = 25 500 + 61 000 ; 46 000 = 37 000 + 9 000). Seule la branche « Externe » ne tombe pas juste sur la diapo (62 000 + 61 000 ≠ 83 500) : sans doute une coquille de l'exemple.</p>
+ <h3>Exemple 2 : mise en place d'un logiciel X (niveau 3)</h3>
+ <div class="tree"><ul><li class="top"><span>Mise en place logiciel X</span><ul><li><span>Mise en place du site central</span><ul><li><span>Installation matérielle du serveur</span></li><li><span>Paramétrage du système d'exploitation</span></li><li><span>Installation du logiciel partie serveur</span></li><li><span>Installation du moteur de base de données</span></li></ul></li></ul></li></ul></div>
+ <h3>Trois façons d'organiser un WBS (PMBOK, p. 129-130)</h3>
+ <div class="cols">
+  <div class="card"><h4>Par tâches, en niveaux</h4><p>Décomposition en lots de travail numérotés 1.0, 1.1, 1.1.1, 1.1.1.1… Exemple PMBOK : un projet de système de gestion de la valeur découpé en évaluation des besoins, développement des standards, ingénierie système, management de projet.</p></div>
+  <div class="card"><h4>Par phases</h4><p>Niveau 1 = les phases du cycle de vie. Exemple PMBOK : un logiciel (release 5.0) découpé en management de projet, exigences produit, conception détaillée, construction, intégration et test ; chaque phase reprend logiciel, documentation utilisateur, supports de formation.</p></div>
+  <div class="card"><h4>Par livrables</h4><p>Niveau 1 = les grands livrables. Exemple PMBOK : un système d'avion découpé en management de projet, formation, données, véhicule aérien, équipement de soutien, installations, test et évaluation.</p></div>
+ </div>
+ <div class="key"><b>À retenir.</b> Le WBS répond à « quoi faire ? ». Il ne dit pas encore « quand » : c'est le rôle du Gantt, qui place dans le temps les tâches issues du WBS.</div>
+</div></section>
+
+<!-- 3 -->
+<section class="band" id="gantt"><div class="in">
+ <div class="lot"><span class="num">1.3</span><h2>Le diagramme de Gantt place les tâches dans le temps</h2></div>
+ <p class="src">Méthode publiée en 1896 par Karol Adamiecki (« harmonogram »), popularisée par Henry Laurence Gantt au tournant du XX<sup>e</sup> siècle</p>
+ <p>Le Gantt est une visualisation d'un tableau de tâches : <strong>axe vertical = les tâches</strong>, <strong>axe horizontal = le temps</strong>. Il distingue d'un coup d'œil le projet entier, ses grandes sections et les tâches (récurrentes ou non).</p>
+ <ul>
+  <li>Chaque tâche est un <strong>segment dont la longueur est proportionnelle à sa durée</strong>.</li>
+  <li>Les tâches sont placées chronologiquement selon les contraintes techniques (<strong>antériorités</strong> : ce qui doit être fini avant).</li>
+  <li>Le début du segment est calé sur la date de début au plus tôt (« <strong>jalonnement au plus tôt</strong> ») ; la fin du segment est la fin de la tâche.</li>
+  <li><strong>Jalons</strong> = triangles (ou losanges) ; liens entre tâches = flèches.</li>
+  <li>Avantage : très facile à lire. Il est généralement utilisé <strong>en complément du réseau PERT</strong>.</li>
+ </ul>
+ <h3>Exemple du cours : lancer un produit de grande consommation</h3>
+ <div class="scroll"><table>
+  <thead><tr><th>Tâche</th><th>Code</th><th class="n">Durée (sem.)</th><th class="n">Coût</th><th>Précédent</th></tr></thead>
+  <tbody id="gxt"></tbody>
+ </table></div>
+ <div class="gx" role="img" aria-label="Gantt de l'exemple : durée totale 24 semaines, chemin critique A, B, E, F, G, H">
+  <div class="gx-row"><div class="lab" style="font-size:12px;color:var(--muted)">semaines</div><div class="gx-scale" id="gxs"></div></div>
+  <div id="gxr"></div>
+ </div>
+ <div class="legend"><span><i style="background:var(--mag)"></i>chemin critique (aucune marge)</span><span><i style="background:var(--blue)"></i>tâche avec marge</span><span><i style="border:1px dashed var(--muted)"></i>marge disponible</span></div>
+ <div class="key"><b>Par simple lecture, durée totale = 24 semaines.</b> C'est la durée la plus longue pendant laquelle il y a encore une tâche en cours. La chaîne A → B → E → F → G → H (3 + 5 + 7 + 1 + 4 + 4 = 24) n'a aucune marge : un retard sur l'une de ces tâches retarde tout le projet. C et D, elles, ont du jeu.</div>
+ <p class="cap">La diapo ne parle pas de « chemin critique » ni de marges : c'est le vocabulaire du réseau PERT, ajouté ici pour lire le Gantt. Le coût total de l'exemple est de 2 010.</p>
+ <h3>Les types de tâches d'un Gantt logiciel</h3>
+ <div class="cols">
+  <div class="card"><h4>Résumé du projet</h4><p>La ligne 0 : identification du projet, sa durée et ses dates.</p></div>
+  <div class="card"><h4>Tâche récapitulative</h4><p>Toute tâche qui contient des sous-tâches de niveau inférieur (barre noire avec crochets).</p></div>
+  <div class="card"><h4>Tâche (ou groupe de tâches)</h4><p>La tâche la plus basse dans la hiérarchie : là où le travail est réellement effectué.</p></div>
+  <div class="card"><h4>Tâche récurrente</h4><p>Tâche ou événement qui se répète régulièrement (par ex. une réunion de situation).</p></div>
+  <div class="card"><h4>Tâche fractionnée</h4><p>Tâche avec une pause prévue pendant une période donnée.</p></div>
+  <div class="card"><h4>Jalon (tâche de fin de module)</h4><p>Un moment précis, sans durée, souvent la fin d'une phase.</p></div>
+ </div>
+ <p>Un Gantt peut aussi montrer les <strong>dépendances</strong> entre tâches (flèches) et l'<strong>avancement</strong> de chaque tâche (degré de saturation de la couleur). Exemple du cours : un projet de création d'entreprise en sections « conception », « étude de faisabilité commerciale », « élaboration », « formalisation ».</p>
+</div></section>
+
+<!-- 4 -->
+<section class="band" id="raci"><div class="in">
+ <div class="lot"><span class="num">2</span><h2>La matrice RACI dit qui fait quoi, et qui décide</h2></div>
+ <p class="src">PMBOK p. 261 · pyx4.com, « Les 3 matrices RACI pour gérer efficacement votre projet »</p>
+ <p>Le PMBOK propose trois formats pour définir rôles et responsabilités : l'<strong>organigramme hiérarchique</strong>, la <strong>matrice des responsabilités</strong> (RAM, dont la RACI est la forme la plus connue) et la <strong>description de rôle</strong> en texte (rôle, responsabilités, autorité).</p>
+ <div class="cols">
+  <div class="card"><span class="l R">R</span><h4>Responsible</h4><p><em>Celui qui réalise la tâche.</em> Il l'exécute, il en est responsable. Il peut y avoir <strong>plusieurs R</strong> pour une même tâche, chacun en faisant une partie.</p></div>
+  <div class="card"><span class="l A">A</span><h4>Accountable</h4><p><em>Celui qui approuve la tâche.</em> Il en a l'autorité, veille à sa bonne exécution et approuve l'activité faite. <strong>Une seule autorité par tâche.</strong></p></div>
+  <div class="card"><span class="l C">C</span><h4>Consulted</h4><p><em>Celui qui est consulté.</em> Il apporte conseils et opinions pour que la tâche soit faite au mieux. Il peut y en avoir plusieurs, <strong>souvent des experts</strong>.</p></div>
+  <div class="card"><span class="l I">I</span><h4>Informed</h4><p><em>Celui qui doit être informé</em> des progrès, souvent à l'issue de la tâche ou du livrable. Il <strong>n'intervient pas activement</strong>.</p></div>
+ </div>
+ <h3>Exemple : cartographie des processus (démarche d'amélioration continue)</h3>
+ <div class="scroll"><table class="raci">
+  <thead><tr><th>Tâche</th><th>Resp. qualité</th><th>CODIR</th><th>Resp. IT</th><th>Resp. métier</th><th>Juridique</th><th>Financier</th><th>Consultant BPM</th></tr></thead>
+  <tbody id="racit"></tbody>
+ </table></div>
+ <p class="cap">Transcription de la diapo (pyx4). Lecture : le responsable qualité est R/A sur l'analyse des besoins et la publication ; le CODIR est A dès qu'il faut choisir un outil ou un prestataire et contractualiser.</p>
+ <div class="tip"><b>Pour l'appliquer à un projet de groupe :</b> une ligne par tâche du WBS, une colonne par personne, et vérifier qu'il y a exactement un A et au moins un R sur chaque ligne.</div>
+</div></section>
+
+<!-- 5 -->
+<section class="band" id="risques"><div class="in">
+ <div class="lot"><span class="num">3</span><h2>Gérer les risques : les classer, les noter, puis agir sur les plus graves</h2></div>
+ <p class="src">asana.com, « Modèle de matrice des risques »</p>
+ <h3>Les 5 grandes familles de risques</h3>
+ <div class="cols">
+  <div class="card"><h4>Stratégique</h4><p>Décisions majeures, vision à long terme, choix de partenaires (fournisseur, logiciel…).</p></div>
+  <div class="card"><h4>Opérationnel</h4><p>Erreurs de processus, défauts de planification, failles de communication ou d'organisation entre équipes.</p></div>
+  <div class="card"><h4>Financier</h4><p>Tout ce qui touche le chiffre d'affaires ou la rentabilité : marché, actions en justice, non-paiement…</p></div>
+  <div class="card"><h4>Technique</h4><p>Technologies, systèmes, sécurité informatique, interruptions de service, dommages matériels.</p></div>
+  <div class="card"><h4>Externe</h4><p>Aléas totalement extérieurs : catastrophe naturelle, incendie, pandémie…</p></div>
+ </div>
+ <h3>La démarche</h3>
+ <ol>
+  <li>Établir l'<strong>inventaire</strong> des risques ;</li>
+  <li>déterminer la <strong>gravité</strong> de chacun ;</li>
+  <li>évaluer sa <strong>probabilité</strong> ;</li>
+  <li>calculer son <strong>impact</strong> ;</li>
+  <li>les <strong>hiérarchiser</strong> ;</li>
+  <li>prendre des <strong>mesures de protection</strong>.</li>
+ </ol>
+ <div class="tip"><b>Bonne pratique :</b> tenir un <strong>registre d'événements négatifs</strong>, inventaire dans le temps de la réalité du terrain. Il sert à réévaluer la matrice des risques et à adapter les mesures préventives et correctives.</div>
+ <h3>Gravité × probabilité = incidence du risque</h3>
+ <div class="crit3">
+  <div class="hd" style="background:#3c8a55">Gravité</div><div class="hd" style="background:#d9a21b">Probabilité</div><div class="hd" style="background:#d9604a">Incidence</div>
+  <div>Négligeable</div><div>Très probable</div><div>Faible</div>
+  <div>Mineure</div><div>Probable</div><div>Modérée</div>
+  <div>Modérée</div><div>Possible</div><div>Élevée</div>
+  <div>Majeure</div><div>Peu probable</div><div style="border:0"></div>
+  <div>Catastrophique</div><div>Très peu probable</div><div style="border:0"></div>
+ </div>
+ <h3>La matrice probabilité × impact</h3>
+ <p>Après avoir identifié la nature des risques (endogènes ou exogènes par exemple) et leur impact possible, on construit un tableau : <strong>probabilité en vertical</strong>, <strong>impact en horizontal</strong>. Chaque case vaut probabilité × impact (de 1 à 25).</p>
+ <div class="rm" id="rm" role="table" aria-label="Matrice des risques 5 sur 5"></div>
+ <div class="legend"><span><i class="g1"></i>1 à 3 : faible</span><span><i class="g2"></i>4 à 9 : à surveiller</span><span><i class="g3"></i>10 à 12 : élevé</span><span><i class="g4"></i>15 à 25 : critique, à traiter en priorité</span></div>
+</div></section>
+
+<!-- 6 -->
+<section class="band" id="pmbok"><div class="in">
+ <div class="lot"><span class="num">4</span><h2>Du PMBOK 6 au PMBOK 7 : des processus aux domaines de performance</h2></div>
+ <p class="src">Module 3 · Les livrables · PMBOK = Project Management Body of Knowledge (PMI)</p>
+ <p>Les anciennes versions du PMBOK étaient marquées par l'approche classique. La <strong>version 7</strong> intègre subtilement les <strong>méthodes agiles</strong> : elle range les 49 processus dans une structure revue, autour de <strong>12 principes</strong> et de <strong>8 domaines de performance</strong>.</p>
+ <div class="key"><b>Définition.</b> « Un modèle de performance de projet est un groupe d'activités essentielles pour garantir la livraison efficace des résultats du projet. Les domaines de performance des projets sont interconnectés et interdépendants. »</div>
+ <div class="cols">
+  <div class="card"><h4>PMBOK 6 (classique)</h4><p><strong>5 groupes de processus</strong> : initialisation, planification, exécution, maîtrise, clôture. <strong>Domaines de connaissance</strong> : intégration, périmètre, échéancier, coût, qualité, ressources, communications, risque, approvisionnement, parties prenantes. 49 processus.</p></div>
+  <div class="card"><h4>PMBOK 7 : 12 principes</h4><p>Accompagnement (stewardship), équipe, parties prenantes, valeur, pensée systémique, leadership, adaptation, qualité, complexité, risque, adaptabilité et résilience, changement.</p></div>
+  <div class="card"><h4>PMBOK 7 : 8 domaines de performance</h4><p>Parties prenantes, équipe, approche de développement et cycle de vie, planification, travail du projet, livraison, mesure, incertitude.</p></div>
+ </div>
+ <details><summary>Le tableau du PMBOK 6 : 49 processus par domaine et par groupe</summary>
+  <p class="cap">Le titre de la diapo parle de « 8 domaines de connaissances », mais le tableau en liste 10 (numérotés 4 à 13 comme les chapitres du PMBOK 6).</p>
+  <div class="scroll"><table><thead><tr><th>Domaine</th><th>Initialisation</th><th>Planification</th><th>Exécution</th><th>Maîtrise</th><th>Clôture</th></tr></thead><tbody id="pmt"></tbody></table></div>
+ </details>
+ <h3>Les 8 domaines de performance</h3>
+ <div id="dom"></div>
+</div></section>
+
+<!-- 7 -->
+<section class="band" id="livrables"><div class="in">
+ <div class="lot"><span class="num">5</span><h2>Les livrables : des résultats tangibles rendus au commanditaire à chaque jalon</h2></div>
+ <p class="src">Module 3 · Payre, J.-P. (2022). « Définir les livrables du projet ». Techniques de l'ingénieur. doi.org/10.51257/f-0943</p>
+ <p>Un livrable est un <strong>résultat spécifique, tangible et mesurable</strong> du projet, rendu au commanditaire à un ou plusieurs jalons. Pour un petit projet, le nouveau produit ou service peut être <em>le</em> livrable ; un projet à plusieurs objectifs est découpé en plusieurs résultats à atteindre.</p>
+ <h3>De quelle nature ?</h3>
+ <div class="cols">
+  <div class="card"><h4>Livrables du produit</h4><p>Ce qui correspond au produit : plans, maquettes, schémas, prototypes…</p></div>
+  <div class="card"><h4>Livrables de projet</h4><p>Les trois livrables clés : la <strong>charte de projet</strong>, le <strong>plan de management du projet</strong> et le <strong>bilan du projet</strong>.</p></div>
+  <div class="card"><h4>Livrables de gestion</h4><p>Les rapports d'avancement, avec leurs tableaux de bord.</p></div>
+ </div>
+ <p>Autre façon de les classer : le <strong>projet finalisé</strong> (site web, produit physique, procédure ou méthode demandée) et les <strong>documents de clôture</strong> (documentation et procédures de fin de projet, documents de fin d'un jalon, et le <strong>bilan</strong>, compte rendu de la réunion de clôture entre commanditaire et fournisseur).</p>
+ <h3>À quoi servent-ils ?</h3>
+ <ul>
+  <li><strong>Pendant le projet</strong> : suivre et contrôler les processus de gestion, évaluer ce qui a été réalisé, minimiser les risques, gérer coûts et délais.</li>
+  <li><strong>À la clôture</strong> : établir un bilan, attester de ce qui a été fait (points forts, points faibles), et remettre les documents qui permettent au commanditaire d'<strong>opérationnaliser</strong> le projet (site, application, bâtiment, produit…).</li>
+ </ul>
+ <p>Pour les livrables, ce sont les groupes de processus <strong>Monitoring and Controlling</strong> (maîtrise) et <strong>Closing</strong> (clôture) qui comptent le plus. Rappel de la séance 1 : 5 phases (initialisation, planification, exécution, contrôle et suivi, clôture), et les 5 groupes de processus agissent <em>à l'intérieur</em> de chaque phase.</p>
+
+ <h3 id="charte">Livrable 1 : la charte du projet</h3>
+ <p>Elle s'établit <strong>au début</strong>, sur la base du cahier des charges, dont elle est très proche. Elle est la base du projet : <strong>elle autorise son existence</strong>.</p>
+ <div class="tip"><b>Rappel : le cahier des charges</b> est un document <strong>contractuel</strong> qui décrit ce que le maître d'ouvrage attend du maître d'œuvre, le plus précisément possible et en mots simples. Il garantit au maître d'ouvrage des livrables conformes, et évite qu'il modifie sa demande en cours de route en exigeant des fonctionnalités non prévues.</div>
+ <div class="cols">
+  <div class="card"><h4>Ce qui y apparaît</h4><p>L'affectation d'un chef de projet et sa lettre de mission ; son droit de constituer une équipe et d'affecter les ressources ; la relation entre donneur d'ordre (client, maître d'ouvrage) et fournisseur (réalisateur, maître d'œuvre) par un contrat de partenariat.</p></div>
+  <div class="card"><h4>Ce qu'elle définit</h4><p>Les objectifs ; les lots de travaux (<strong>SOW</strong>, Scope Of Work) ; les échéances et le jalonnement des livrables (planning avec une <strong>baseline figée</strong> et des marges) ; l'organisation des ressources et les interfaces avec les parties prenantes (<strong>DOW</strong>, Division Of Work) ; le budget prévisionnel et les provisions ; les risques et opportunités ; la liste des parties prenantes ; le chef de projet et sa mission.</p></div>
+ </div>
+
+ <h3 id="plan">Livrable 2 : le plan de management du projet</h3>
+ <p>Il décrit <strong>comment le projet sera exécuté, contrôlé, maîtrisé et clos</strong>. Il correspond au domaine de performance n° 5, <em>travail du projet</em>. C'est une approche plutôt classique, adaptée aux projets prédictifs. Selon Jean-Pierre Payre, il contient :</p>
+ <ul>
+  <li>le cycle de vie du projet et les processus de chaque phase ;</li>
+  <li>l'organisation du projet et de ses lots de travaux, avec les résultats attendus par lot ;</li>
+  <li>les méthodologies utilisées ;</li>
+  <li>les activités à assurer pour répondre aux objectifs ;</li>
+  <li>le traitement des demandes de changement ;</li>
+  <li>le processus de management de configuration ;</li>
+  <li>la mesure de l'avancement et l'évaluation de la performance ;</li>
+  <li>le plan de communication aux parties prenantes ;</li>
+  <li>les revues de projet qui décident de sa continuité ;</li>
+  <li>en annexe : référentiels délais, coût et périmètre.</li>
+ </ul>
+
+ <h3 id="bilan">Livrable 3 : le bilan du projet</h3>
+ <p>Une fois le projet terminé, l'équipe <strong>évalue d'abord en interne</strong> la qualité selon les critères fixés en amont. Puis la validation officielle passe le plus souvent par une <strong>réunion avec le donneur d'ordre</strong> :</p>
+ <ol>
+  <li>rappel des objectifs, de l'historique et des moyens alloués ;</li>
+  <li>évaluation des délais, de la qualité et du budget ;</li>
+  <li>le plan d'origine et ses adaptations ;</li>
+  <li>ce qui a bien fonctionné, et un peu moins bien ;</li>
+  <li>les futurs points d'action ;</li>
+  <li>la conclusion du projet ;</li>
+  <li>les projets à venir.</li>
+ </ol>
+ <p>Ensuite, l'équipe remet au donneur d'ordre les documents convenus.</p>
+</div></section>
+
+<!-- quiz -->
+<section class="band" id="quiz"><div class="in">
+ <div class="lot"><span class="num">?</span><h2>Quiz de révision</h2></div>
+ <p class="src">Une réponse par question ; l'explication s'affiche après votre choix.</p>
+ <div id="qz"></div>
+ <div class="score" aria-live="polite"><span id="sc">0 / 0</span><button class="btn" id="reset" type="button">Recommencer</button></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">Sources : diapos de Beer Bergman, « 2. Planification, ressources, responsabilités » (26 p.) et « 3. Les livrables » (28 p.), M1CO 2026-2027. Les schémas des diapos sont retranscrits, pas copiés.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Gantt sommaire: start/end on 0-11 */
+const G=[
+ ['sum','','Module 2 · Planifier',0,5],
+ ['','1.1','Phases et jalons','phases',0,1],
+ ['','1.2','WBS','wbs',1,2.2],
+ ['','1.3','Gantt','gantt',2,3.6],
+ ['','2','RACI','raci',3.6,4.4],
+ ['','3','Risques','risques',4.2,5],
+ ['sum','','Module 3 · Livrer',5,10],
+ ['','4','PMBOK 7, 8 domaines','pmbok',5,7],
+ ['','5','Livrables, charte, plan, bilan','livrables',7,10],
+ ['quiz','?','Quiz','quiz',10,11]];
+$('#gscale').innerHTML=['Mod. 1','','','','','Mod. 3','','','','','Quiz'].map((t,i)=>`<span>${i==0?'Mod. 2':t}</span>`).join('');
+$('#grows').innerHTML=G.map(r=>{
+ if(r[0]=='sum')return `<div class="g-row sum"><div class="lab">${r[2]}</div><div class="track"><div class="bar" style="left:${r[3]/11*100}%;width:${(r[4]-r[3])/11*100}%"></div></div></div>`;
+ const [k,n,l,id,a,b]=r;
+ return `<a class="g-row" href="#${id}"><div class="lab"><b>${n}</b>${l}</div><div class="track"><div class="bar ${k}" style="left:${a/11*100}%;width:${(b-a)/11*100}%;animation-delay:${a*.06}s"></div>${k?'':`<span class="ms" style="left:${b/11*100}%"></span>`}</div></a>`}).join('');
+
+/* Gantt exemple */
+const T=[['Test du produit en laboratoire','A',3,50,'/'],['Test par un échantillon de consommateurs','B',5,150,'A'],['Conception de la campagne publicitaire','C',5,200,'B'],['Réalisation de la campagne','D',3,500,'C, F'],['Marché-test localisé','E',7,400,'B'],['Décision de lancement ou d’abandon','F',1,10,'E'],['Distribution chez les grossistes','G',4,300,'F'],['Distribution chez les détaillants','H',4,400,'G']];
+const S={A:[0,0],B:[3,0],C:[8,8],D:[16,5],E:[8,0],F:[15,0],G:[16,0],H:[20,0]};
+const crit=t=>S[t[1]][1]==0;
+$('#gxt').innerHTML=T.map(t=>`<tr class="${crit(t)?'crit':''}"><td>${t[0]}</td><td>${t[1]}</td><td class="n">${t[2]}</td><td class="n">${t[3]}</td><td>${t[4]}</td></tr>`).join('');
+$('#gxs').innerHTML=Array.from({length:24},(_,i)=>`<span>${i+1}</span>`).join('');
+$('#gxr').innerHTML=T.map(t=>{const[s,f]=S[t[1]];return `<div class="gx-row"><div class="lab"><b>${t[1]}</b> ${t[0].replace('Distribution chez les','Distr.')}</div><div class="tr"><div class="b ${f?'':'c'}" style="left:${s/24*100}%;width:${t[2]/24*100}%">${t[1]}</div>${f?`<div class="b fl" style="left:${(s+t[2])/24*100}%;width:${f/24*100}%"></div>`:''}</div></div>`}).join('');
+
+/* RACI */
+const R=[['Analyser les besoins internes','R/A','I','C','C','C','C',''],['Rechercher un outil BPM qui répond aux besoins','R','A','','','','C',''],['Choisir le prestataire','R','A','','','C','R',''],['Contractualiser avec le prestataire','I','A','','','R','C',''],['Former les collaborateurs','A','','','','','','R'],['Modéliser les processus','A','','R','R','R','R','C'],['Publier les processus','R/A','','C','C','C','C',''],['Communiquer aux collaborateurs','R/A','I','I','I','I','I','']];
+$('#racit').innerHTML=R.map(r=>'<tr>'+r.map((c,i)=>i?`<td>${c.split('/').map(x=>`<span class="${x}">${x}</span>`).join(' / ')}</td>`:`<td>${c}</td>`).join('')+'</tr>').join('');
+
+/* Risk matrix */
+const P=['Quasi inévitable','Probable','Possible','Faible','Rarissime'],I=['Mineur','Faible','Moyen','Fort','Majeur'];
+const cls=v=>v<=3?'g1':v<=9?'g2':v<=12?'g3':'g4';
+let h='<div class="h v">Probabilité ↓ / Impact →</div>'+I.map(x=>`<div class="h">${x}</div>`).join('');
+P.forEach((p,r)=>{h+=`<div class="h v">${p}</div>`;I.forEach((_,c)=>{const v=(5-r)*(c+1);h+=`<div class="${cls(v)}">${v}</div>`})});
+$('#rm').innerHTML=h;
+
+/* PMBOK 6 */
+const PM=[['4. Intégration','4.1 Élaborer la charte du projet','4.2 Élaborer le plan de management du projet','4.3 Diriger et gérer le travail · 4.4 Gérer les connaissances','4.5 Maîtriser le travail · 4.6 Maîtriser les changements','4.7 Clore le projet ou la phase'],['5. Périmètre','','5.1 Planifier la gestion du périmètre · 5.2 Recueillir les exigences · 5.3 Définir le périmètre · 5.4 Créer la WBS','','5.5 Valider le périmètre · 5.6 Maîtriser le périmètre',''],['6. Échéancier','','6.1 Planifier la gestion de l’échéancier · 6.2 Définir les activités · 6.3 Organiser les activités en séquence · 6.4 Estimer la durée · 6.5 Élaborer l’échéancier','','6.6 Maîtriser l’échéancier',''],['7. Coûts','','7.1 Planifier la gestion des coûts · 7.2 Estimer les coûts · 7.3 Déterminer le budget','','7.4 Maîtriser les coûts',''],['8. Qualité','','8.1 Planifier la gestion de la qualité','8.2 Gérer la qualité','8.3 Maîtriser la qualité',''],['9. Ressources','','9.1 Planifier la gestion des ressources · 9.2 Estimer les ressources nécessaires aux activités','9.3 Obtenir les ressources · 9.4 Développer l’équipe · 9.5 Diriger l’équipe','9.6 Maîtriser les ressources',''],['10. Communications','','10.1 Planifier la gestion des communications','10.2 Gérer les communications','10.3 Maîtriser les communications',''],['11. Risques','','11.1 Planifier la gestion des risques · 11.2 Identifier les risques · 11.3 Analyse qualitative · 11.4 Analyse quantitative · 11.5 Planifier les réponses aux risques','11.6 Exécuter les réponses aux risques','11.7 Maîtriser les risques',''],['12. Approvisionnements','','12.1 Planifier la gestion des approvisionnements','12.2 Procéder aux approvisionnements','12.3 Maîtriser les approvisionnements',''],['13. Parties prenantes','13.1 Identifier les parties prenantes','13.2 Planifier l’engagement des parties prenantes','13.3 Gérer l’engagement des parties prenantes','13.4 Maîtriser l’engagement des parties prenantes','']];
+$('#pmt').innerHTML=PM.map(r=>'<tr>'+r.map((c,i)=>i?`<td>${c}</td>`:`<td><strong>${c}</strong></td>`).join('')+'</tr>').join('');
+
+/* Domaines */
+const D=[
+['1. Parties prenantes',"Les acteurs internes et externes concernés par le projet.","Réunit deux anciens domaines de connaissance : parties prenantes et communication, car c'est la communication qui engage les parties prenantes. Elles arrivent en tête, avant même l'équipe."],
+['2. Équipe',"Facteurs clés : établir et maintenir une vision et des objectifs ; attribuer rôles et responsabilités ; une charte d'équipe (règles de base pour travailler ensemble) ; développer et communiquer les orientations ; un climat de confiance.","Cela demande de développer une pensée critique (les filtres d'analyse), de maintenir la motivation et de déployer des compétences interpersonnelles."],
+['3. Approche de développement et cycle de vie',"L'approche de développement = la technique pour développer le produit ou le service. Le cycle de vie = le processus complet du projet, du début à la fin.","Trois approches : prédictive (tout est planifié au début, on contrôle les écarts au plan), agile (basée sur le changement : un semblant de plan, puis des détails ajoutés chemin faisant ; demande de gérer l'inconnu et de la flexibilité), hybride (mélange des deux, de plus en plus utilisée). À choisir dès le début, car la cadence de livraison en dépend."],
+['4. Planification',"Processus clé pour organiser et coordonner les activités.","Il tient compte de l'approche de développement, des livrables (décomposables ou non), des exigences de l'organisation (normes), des conditions du marché, des restrictions juridiques et réglementaires : échéancier (Gantt, Kanban), budget, ressources, communications, équipe projet, approvisionnements."],
+['5. Travail du projet',"« Établissement des processus et exécution des tâches de manière à ce que l'équipe projet produise les livrables et les résultats attendus. »","Motivation de l'équipe ; choix du process (Scrum, agile, classique) ; équilibrer des contraintes opposées ; garder la concentration de l'équipe ; communication et engagement ; collaboration sur l'approvisionnement ; suivi du nouveau travail et des changements ; retours d'expérience réguliers ; gestion des connaissances : explicites (faciles à partager) et tacites (plus difficiles, souvent liées aux cultures)."],
+['6. Livraison',"« Le processus de respect des exigences du périmètre et des exigences de qualité pour produire les livrables attendus. » Et : la finalisation des livrables, décrite différemment selon l'approche choisie.","Concerne les exigences (attentes, besoins ; vérifier que les visions des parties prenantes ne divergent pas ; décider laquelle prévaut), le périmètre, les objectifs évolutifs, le niveau de qualité et de contrôle. Et la documentation technique qui maintient le projet opérationnel : critères d'acceptation ou d'achèvement, mesures de performance technique, définition de l'accomplissement (souvent vague : à clarifier en amont). Le recueil des exigences doit les rendre claires, concises, vérifiables, cohérentes et complètes, avec l'accord des parties prenantes."],
+['7. Mesure',"« L'évaluation de la performance du projet en vue de maintenir une performance optimale. » Elle peut englober la clôture et inclut l'évaluation.","Les métriques (valeur acquise, coût réel, valeur planifiée) doivent être SMART : spécifiques, cohérentes (meaningful), réalisables, pertinentes, opportunes (timely). La référence de base : en prédictif, le périmètre et le WBS (on mesure les écarts) ; en agile, le backlog (toutes les fonctionnalités à développer). Les tableaux de bord comparent métriques et référence (budget, délai, processus). Attention à ne pas utiliser trop d'indicateurs."],
+['8. Incertitude',"« Les menaces et opportunités que l'équipe projet examine et évalue, puis décide de la manière de les gérer. » L'équivalent de l'ancien domaine « risque ».","Cinq éléments : l'incertitude (« je ne comprends pas totalement ce qui arrive », ou je n'en ai pas conscience) ; l'ambiguïté (j'ai du mal à discerner la cause, ou à choisir la bonne option) ; la complexité (beaucoup d'éléments rendent la gestion difficile) ; la volatilité (prix des approvisionnements, cours en bourse…) ; le risque, qui peut être négatif (une menace) ou positif (une opportunité), sachant qu'une opportunité comme une croissance rapide peut elle-même devenir un risque. Stratégies : accepter, ignorer, partager le risque avec un tiers…"]];
+$('#dom').innerHTML='<div class="cols">'+D.map(d=>`<div class="card"><h4>${d[0]}</h4><p><strong>${d[1]}</strong></p><p style="margin-top:8px">${d[2]}</p></div>`).join('')+'</div>';
+
+/* Quiz */
+const Q=[
+["Dans l'approche classique, à quoi sert un jalon ?",["À mesurer la durée d'une tâche","À marquer un point de décision entre deux phases","À désigner le responsable d'une tâche","À noter un risque"],1,"Chaque jalon est une question : y a-t-il matière à projet ? est-il faisable ? doit-il être lancé ? le résultat est-il approuvé ?"],
+["Quelle question pose le 2e jalon ?",["Y a-t-il matière à projet ?","Le projet est-il faisable techniquement et efficient ?","Le projet doit-il être lancé ?","Le résultat obtenu est-il approuvé ?"],1,"Il suit l'étude de faisabilité."],
+["Que signifie WBS ?",["Work Breakdown Structure","Web Business Strategy","Workload Balance Sheet","Work Budget Schedule"],0,"Structure de découpage du projet, ou organigramme des tâches."],
+["Que fait un WBS ?",["Il place les tâches dans le temps","Il découpe le projet en lots et tâches, niveau par niveau","Il note les risques","Il attribue l'autorité sur chaque tâche"],1,"Le WBS dit « quoi faire » ; le Gantt dit « quand »."],
+["Dans l'exemple de la maison, le budget de « 1. Interne » (86 000) est…",["fixé à part","la somme de ses sous-éléments (électricité + plomberie)","la moitié du budget total","le budget des fondations"],1,"25 500 + 61 000 = 86 000 : un élément agrège ses enfants."],
+["Selon le PMBOK, on peut organiser un WBS…",["uniquement par tâches","par tâches/niveaux, par phases ou par livrables","uniquement par livrables","par personnes"],1,"Les trois exemples du PMBOK p. 129-130."],
+["Qui a publié la première méthode de planification sous forme de timeline, en 1896 ?",["Henry Gantt","Karol Adamiecki","Frederick Taylor","Henri Fayol"],1,"Son « harmonogram » ; Gantt l'a popularisé ensuite."],
+["Dans un Gantt, l'axe horizontal représente…",["les tâches","le temps","les coûts","les responsables"],1,"Tâches en vertical, temps en horizontal."],
+["La longueur d'un segment dans un Gantt est proportionnelle à…",["son coût","sa durée","son importance","au nombre de personnes"],1,"Segment = durée de la tâche."],
+["Que veut dire « jalonnement au plus tôt » ?",["Placer chaque tâche à sa date de début au plus tôt","Mettre tous les jalons au début","Finir le projet en avance","Supprimer les marges"],0,"L'origine du segment est calée sur le début au plus tôt."],
+["Avec quel outil le Gantt est-il généralement utilisé en complément ?",["La matrice RACI","Le réseau PERT","Le SWOT","Le backlog"],1,"Le PERT montre les dépendances et le chemin critique."],
+["Dans l'exemple du produit de grande consommation, quelle est la durée totale ?",["16 semaines","20 semaines","24 semaines","32 semaines"],2,"Chaîne A-B-E-F-G-H : 3+5+7+1+4+4 = 24."],
+["Dans cet exemple, que doit attendre la réalisation de la campagne (D) ?",["Seulement B","C et F","E seulement","G et H"],1,"D a pour précédents C (conception) et F (décision)."],
+["Une tâche récapitulative, c'est…",["une tâche qui se répète","une tâche qui contient des sous-tâches","une tâche avec une pause","un jalon"],1,"La barre noire qui chapeaute ses sous-tâches."],
+["Une réunion de situation chaque lundi est une tâche…",["fractionnée","récurrente","récapitulative","critique"],1,"Récurrente : elle se répète régulièrement."],
+["Une tâche fractionnée est une tâche…",["sans durée","avec une pause prévue","partagée entre deux personnes","annulée"],1,"Elle s'interrompt pendant une période donnée."],
+["Dans un Gantt, comment montrer l'avancement d'une tâche, d'après le cours ?",["Par la saturation de la couleur","Par une flèche","Par un triangle","Par la hauteur de la barre"],0,"Plus la barre est remplie de couleur, plus la tâche est avancée."],
+["Dans RACI, qui réalise la tâche ?",["R, Responsible","A, Accountable","C, Consulted","I, Informed"],0,"R exécute ; A approuve."],
+["Combien d'« Accountable » par tâche ?",["Autant qu'on veut","Un seul","Deux minimum","Aucun"],1,"Une seule autorité par tâche, alors qu'il peut y avoir plusieurs R."],
+["Qui sont souvent les « Consulted » ?",["Les clients finaux","Des experts","Le CODIR","Les stagiaires"],1,"Ils donnent conseils et opinions, ils sont souvent experts."],
+["« Informed » signifie que la personne…",["réalise la tâche","approuve la tâche","est tenue au courant sans intervenir activement","est consultée avant"],2,"Elle est informée des progrès, souvent à l'issue de la tâche."],
+["Les 3 formats de définition des rôles du PMBOK sont…",["organigramme, matrice (RAM), description de rôle","Gantt, PERT, WBS","charte, plan, bilan","SWOT, PESTEL, RACI"],0,"PMBOK p. 261, figure 9-4."],
+["Une panne de serveur relève du risque…",["stratégique","financier","technique","externe"],2,"Technique : technologies, systèmes, sécurité, interruptions de service."],
+["Une pandémie relève du risque…",["opérationnel","externe","stratégique","financier"],1,"Aléa totalement extérieur à l'entreprise."],
+["Un mauvais choix de fournisseur de logiciel relève du risque…",["stratégique","technique","externe","opérationnel"],0,"Décisions majeures et choix de partenaires = stratégique."],
+["Un défaut de communication entre deux équipes relève du risque…",["financier","opérationnel","externe","stratégique"],1,"Opérationnel : processus, planification, communication, organisation."],
+["Que conseille le cours pour garder une trace des problèmes réels ?",["Un registre d'événements négatifs","Un Gantt fractionné","Une charte d'équipe","Un backlog"],0,"Il sert à réévaluer la matrice et à adapter les mesures."],
+["Dans la matrice des risques, l'incidence est…",["gravité + probabilité","gravité × probabilité","probabilité − impact","le coût du risque"],1,"Gravité × probabilité = incidence."],
+["Un risque « probable » (4) à impact « fort » (4) vaut…",["8","12","16","20"],2,"4 × 4 = 16 : zone rouge, à traiter en priorité."],
+["Combien de domaines de performance compte le PMBOK 7 ?",["5","8","10","12"],1,"8 domaines (et 12 principes)."],
+["Combien de principes compte le PMBOK 7 ?",["5","8","10","12"],3,"12 principes : stewardship, équipe, parties prenantes, valeur, pensée systémique…"],
+["Qu'apporte le PMBOK 7 par rapport aux versions précédentes ?",["Il supprime les livrables","Il intègre les méthodes agiles","Il ne parle plus de risques","Il impose le Gantt"],1,"Les anciennes versions étaient marquées par l'approche classique."],
+["Quel domaine de performance arrive en premier, avant même l'équipe ?",["La planification","Les parties prenantes","La mesure","La livraison"],1,"Il fusionne parties prenantes et communication."],
+["Quelle approche consiste à tout planifier au début et à contrôler les écarts ?",["Agile","Prédictive","Hybride","Itérative"],1,"Prédictive ; l'agile part d'un semblant de plan qui s'affine."],
+["Pourquoi choisir l'approche de développement dès le début ?",["Pour le budget","Parce que la cadence de livraison en dépend","Pour la charte d'équipe","Pour le RACI"],1,"La cadence de livraison dépend de l'approche et des phases."],
+["Des connaissances tacites sont…",["faciles à partager","difficiles à partager, souvent liées aux cultures","écrites dans le cahier des charges","des indicateurs"],1,"À l'inverse, les connaissances explicites se partagent facilement."],
+["Dans un projet agile, la référence de base pour mesurer est…",["le WBS","le backlog","la charte","le bilan"],1,"En prédictif c'est le périmètre et le WBS."],
+["Le piège des tableaux de bord selon le cours ?",["Trop d'indicateurs","Pas assez de couleurs","Les mettre à jour","Les montrer au client"],0,"Attention à ne pas utiliser trop d'indicateurs."],
+["Dans le domaine « incertitude », une opportunité est…",["un risque négatif réalisé","un risque positif réalisé","une ambiguïté","une volatilité"],1,"Risque négatif réalisé = menace ; positif = opportunité."],
+["« J'ai du mal à discerner la cause d'un événement » décrit…",["la complexité","l'ambiguïté","la volatilité","l'incertitude"],1,"L'ambiguïté porte aussi sur le choix de la bonne option."],
+["Un livrable est…",["une intention du client","un résultat spécifique, tangible et mesurable","une réunion","un risque"],1,"Rendu au commanditaire à un ou plusieurs jalons."],
+["Quels sont les trois livrables clés de projet ?",["WBS, Gantt, RACI","Charte, plan de management, bilan","Cahier des charges, devis, facture","Maquette, prototype, schéma"],1,"Les maquettes et prototypes sont des livrables du produit."],
+["Un rapport d'avancement avec tableau de bord est un livrable…",["du produit","de projet","de gestion","de clôture"],2,"Livrables de gestion = rapports d'avancement."],
+["Quel document autorise l'existence du projet ?",["Le bilan","La charte du projet","Le Gantt","Le registre des risques"],1,"Elle s'établit au début, sur la base du cahier des charges."],
+["Que signifie SOW dans la charte ?",["Scope Of Work : les lots de travaux","Strengths Opportunities Weaknesses","Statement Of Wishes","Schedule Of Work"],0,"DOW, Division Of Work, désigne l'organisation des ressources et interfaces."],
+["Qui est le maître d'ouvrage ?",["Le fournisseur qui réalise","Le donneur d'ordre, le client","Le chef de projet","Le consultant"],1,"Le maître d'œuvre est le réalisateur."],
+["Le cahier des charges évite notamment…",["que le client ajoute en cours de route des fonctionnalités non prévues","que le projet ait un budget","les jalons","le bilan"],0,"C'est un document contractuel."],
+["Le plan de management du projet décrit…",["comment le projet sera exécuté, contrôlé, maîtrisé et clos","uniquement le budget","la liste des clients","le bilan final"],0,"Il correspond au domaine n° 5, travail du projet."],
+["Quelle est la première étape du bilan ?",["Une réunion avec le client","Une évaluation interne selon les critères fixés en amont","L'envoi de la facture","Une enquête de satisfaction"],1,"Puis vient la réunion de validation avec le donneur d'ordre."],
+["Lequel n'est PAS au programme de la réunion de bilan ?",["Le plan d'origine et ses adaptations","Ce qui a moins bien fonctionné","Les projets à venir","Le recrutement du chef de projet"],3,"Le chef de projet est nommé dans la charte, au début."]];
+let ans={};
+const render=()=>{ans={};$('#qz').innerHTML=Q.map((q,i)=>`<div class="q" data-i="${i}"><p><small>${i+1}.</small>${esc(q[0])}</p>${q[1].map((o,j)=>`<button type="button" class="o" data-j="${j}">${esc(o)}</button>`).join('')}<div class="ex" hidden></div></div>`).join('');upd()};
+const upd=()=>{const n=Object.keys(ans).length,ok=Object.values(ans).filter(Boolean).length;$('#sc').textContent=`${ok} / ${n} sur ${Q.length}`};
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('button.o');if(!b)return;const box=b.closest('.q'),i=+box.dataset.i,q=Q[i],j=+b.dataset.j;if(i in ans)return;ans[i]=j==q[2];box.querySelectorAll('button.o').forEach((x,k)=>{x.disabled=true;if(k==q[2])x.classList.add('ok');else if(k==j)x.classList.add('ko')});const ex=box.querySelector('.ex');ex.hidden=false;ex.textContent=(j==q[2]?'Bonne réponse. ':'Raté. ')+q[3];upd()});
+$('#reset').addEventListener('click',()=>{render();$('#quiz').scrollIntoView()});
+render();
+}
+</script>
+</body>
+</html>
